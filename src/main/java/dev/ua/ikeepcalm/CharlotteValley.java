@@ -16,9 +16,8 @@ public class CharlotteValley {
         SwingUtilities.invokeLater(() -> {
             LevelManager manager = new LevelManager(Levels.ALL);
 
-            GamePanel panel = new GamePanel(manager);
+            GamePanel panel = new GamePanel(manager, sound);
             manager.subscribe(panel);
-            manager.subscribe((event, level) -> sound.play(event));
 
             JFrame frame = new JFrame("Charlotte Valley");
             frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);

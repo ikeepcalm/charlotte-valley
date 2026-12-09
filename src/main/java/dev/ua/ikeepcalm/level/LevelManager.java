@@ -1,7 +1,10 @@
 package dev.ua.ikeepcalm.level;
 
 import dev.ua.ikeepcalm.level.source.GameEvent;
-import dev.ua.ikeepcalm.level.type.LevelListener;
+import dev.ua.ikeepcalm.level.tile.ExitTile;
+import dev.ua.ikeepcalm.level.tile.FlowerTile;
+import dev.ua.ikeepcalm.level.tile.Tile;
+import dev.ua.ikeepcalm.level.type.LevelObserver;
 import dev.ua.ikeepcalm.move.type.Command;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -10,10 +13,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 @RequiredArgsConstructor
-public class LevelManager implements LevelListener {
+public class LevelManager implements LevelObserver {
 
     private final List<String[]> levels;
-    private final List<LevelListener> subscribers = new ArrayList<>();
+    private final TileFactory tileFactory = new TileFactory();
+    private final List<LevelObserver> observers = new ArrayList<>();
 
     @Getter
     private Level current;
@@ -23,8 +27,8 @@ public class LevelManager implements LevelListener {
 
     private Integer pendingLevel;
 
-    public void subscribe(LevelListener listener) {
-        subscribers.add(listener);
+    public void subscribe(LevelObserver observer) {
+        observers.add(observer);
     }
 
     public void start() {
@@ -57,8 +61,7 @@ public class LevelManager implements LevelListener {
     }
 
     @Override
-    public void onEvent(GameEvent event, Level level) {
-        subscribers.forEach(subscriber -> subscriber.onEvent(event, level));
+    public void update(GameEvent event, Level level) {
         switch (event) {
             case FLOWER_COLLECTED -> {
                 if (level.getFlowersLeft() == 0) {
@@ -68,7 +71,7 @@ public class LevelManager implements LevelListener {
             case PLAYER_DIED -> pendingLevel = index;
             case LEVEL_COMPLETED -> {
                 if (index == levels.size() - 1) {
-                    level.fire(GameEvent.GAME_WON);
+                    level.notifyObservers(GameEvent.GAME_WON);
                 }
                 pendingLevel = (index + 1) % levels.size();
             }
@@ -77,10 +80,57 @@ public class LevelManager implements LevelListener {
         }
     }
 
+    public Level build(String[] rows) {
+        int cols = rows[0].length();
+        Tile[][] grid = new Tile[rows.length][cols];
+        Position player = null;
+        Position exitPosition = null;
+        int flowers = 0;
+        for (int r = 0; r < rows.length; r++) {
+            if (rows[r].length() != cols) {
+                throw new IllegalArgumentException("Row " + r + " has " + rows[r].length() + " tiles, expected " + cols);
+            }
+            for (int c = 0; c < cols; c++) {
+                char symbol = rows[r].charAt(c);
+                Tile tile;
+                try {
+                    tile = tileFactory.createTile(symbol);
+                } catch (IllegalArgumentException e) {
+                    throw new IllegalArgumentException(e.getMessage() + " at " + r + "," + c, e);
+                }
+                grid[r][c] = tile;
+                if (tile instanceof FlowerTile) {
+                    flowers++;
+                } else if (tile instanceof ExitTile) {
+                    exitPosition = placeOnce(exitPosition, "exit", r, c);
+                } else if (symbol == 'P') {
+                    player = placeOnce(player, "player", r, c);
+                }
+            }
+        }
+        if (player == null || exitPosition == null || flowers == 0) {
+            throw new IllegalArgumentException("Level needs a player, an exit and at least one flower");
+        }
+        ExitTile exit = (ExitTile) grid[exitPosition.getRow()][exitPosition.getCol()];
+        return new Level(grid, player, exit, exitPosition, flowers);
+    }
+
+    private static Position placeOnce(Position existing, String what, int row, int col) {
+        if (existing != null) {
+            throw new IllegalArgumentException("Second " + what + " at " + row + "," + col);
+        }
+        return new Position(row, col);
+    }
+
     private void load(int levelIndex) {
+        if (current != null) {
+            observers.forEach(current::detach);
+            current.detach(this);
+        }
         index = levelIndex;
-        current = LevelFactory.create(levels.get(levelIndex));
-        current.setListener(this);
-        current.fire(GameEvent.LEVEL_STARTED);
+        current = build(levels.get(levelIndex));
+        observers.forEach(current::attach);
+        current.attach(this);
+        current.notifyObservers(GameEvent.LEVEL_STARTED);
     }
 }

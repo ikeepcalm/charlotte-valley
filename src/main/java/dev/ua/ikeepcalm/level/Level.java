@@ -4,11 +4,15 @@ import dev.ua.ikeepcalm.level.source.GameEvent;
 import dev.ua.ikeepcalm.level.tile.AirTile;
 import dev.ua.ikeepcalm.level.tile.ExitTile;
 import dev.ua.ikeepcalm.level.tile.Tile;
-import dev.ua.ikeepcalm.level.type.LevelListener;
+import dev.ua.ikeepcalm.level.type.LevelObserver;
+import dev.ua.ikeepcalm.level.type.Subject;
 import lombok.Getter;
 import lombok.Setter;
 
-public class Level {
+import java.util.ArrayList;
+import java.util.List;
+
+public class Level implements Subject {
 
     private final Tile[][] grid;
 
@@ -28,9 +32,7 @@ public class Level {
     @Getter
     private int flowersLeft;
 
-    @Setter
-    private LevelListener listener = (event, level) -> {
-    };
+    private final List<LevelObserver> observers = new ArrayList<>();
 
     public Level(Tile[][] grid, Position player, ExitTile exit, Position exitPosition, int totalFlowers) {
         this.grid = grid;
@@ -61,10 +63,23 @@ public class Level {
     public void collectFlower() {
         grid[player.getRow()][player.getCol()] = new AirTile();
         flowersLeft--;
-        fire(GameEvent.FLOWER_COLLECTED);
+        notifyObservers(GameEvent.FLOWER_COLLECTED);
     }
 
-    public void fire(GameEvent event) {
-        listener.onEvent(event, this);
+    @Override
+    public void attach(LevelObserver observer) {
+        observers.add(observer);
+    }
+
+    @Override
+    public void detach(LevelObserver observer) {
+        observers.remove(observer);
+    }
+
+    @Override
+    public void notifyObservers(GameEvent event) {
+        for (LevelObserver observer : observers) {
+            observer.update(event, this);
+        }
     }
 }

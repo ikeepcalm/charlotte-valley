@@ -1,14 +1,15 @@
 package dev.ua.ikeepcalm;
 
 import dev.ua.ikeepcalm.level.Level;
-import dev.ua.ikeepcalm.level.LevelManager;
-import dev.ua.ikeepcalm.level.Levels;
 import dev.ua.ikeepcalm.level.Position;
 import dev.ua.ikeepcalm.level.source.Direction;
 import dev.ua.ikeepcalm.level.source.GameEvent;
+import dev.ua.ikeepcalm.level.LevelManager;
+import dev.ua.ikeepcalm.level.Levels;
 import dev.ua.ikeepcalm.level.tile.SpikeTile;
 import dev.ua.ikeepcalm.level.tile.Tile;
 import dev.ua.ikeepcalm.move.MoveCommand;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -31,7 +32,8 @@ class LevelsTest {
         return Levels.ALL.stream().map(rows -> Arguments.of((Object) rows));
     }
 
-    @ParameterizedTest(name = "level {index} can be solved")
+    @ParameterizedTest(name = "nivelul {index} are soluție")
+    @DisplayName("Test de sistem: fiecare nivel are o soluție jucată cu clasele jocului")
     @MethodSource("levels")
     void levelCanBeSolved(String[] rows) {
         assertTrue(solvable(rows), "no route clears this level");

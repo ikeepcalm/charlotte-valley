@@ -12,7 +12,7 @@ public class RaisedSpikeState implements SpikeState {
 
     @Override
     public void onEnter(Level level) {
-        level.fire(GameEvent.PLAYER_DIED);
+        level.notifyObservers(GameEvent.PLAYER_DIED);
     }
 
     @Override

@@ -41,11 +41,11 @@ On Windows use `gradlew.bat run`. Run the tests with `./gradlew test`.
 
 | Pattern | Where | What it does |
 |---|---|---|
-| Factory | `LevelFactory` | Builds a level from a text grid. `W` hedge, `F` flower, `S` spike, `E` exit, `P` player, `O` grass. |
-| Command | `Command`, `MoveCommand` | Each key press becomes a move command that the `LevelManager` runs. |
-| Observer | `LevelListener`, `LevelManager` | The level sends events (flower picked, player died, level done). The manager, the screen and the sounds listen to them. |
+| Factory | `TileFactory`, `LevelManager` | `createTile(symbol)` returns the right `Tile` subclass for a map letter: `W` hedge, `F` flower, `S` spike, `E` exit, `P` player, `O` grass. `LevelManager` holds the factory and builds each level from its text grid. |
+| Command | `Command`, `MoveCommand`, `LevelManager` | Each key press becomes a move command that `LevelManager.execute` runs. |
+| Observer | `Subject`, `Level`, `LevelObserver` | The level keeps a list of observers (`attach`, `detach`, `notifyObservers`) and sends events: flower picked, player died, level done. `LevelManager` and `GamePanel` observe it. |
 | State | `SpikeTile` + `LoweredSpikeState` / `RaisedSpikeState`, `ExitTile` + `LockedDoorState` / `OpenDoorState` | Spikes and the gate change their behaviour and their picture by switching state. |
-| Adapter | `SoundPlayer`, `ClipSoundAdapter` | The game asks for a sound by event. The adapter turns that into Java's `Clip` audio API. |
+| Adapter | `SoundPlayer`, `ClipSoundAdapter` | `GamePanel` asks for a sound by event. The adapter turns that into Java's `Clip` audio API. |
 
 ## Adding a level
 

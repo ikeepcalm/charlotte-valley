@@ -22,7 +22,7 @@ public class LockedDoorState implements DoorState {
     @Override
     public void open(ExitTile tile, Level level) {
         tile.setState(new OpenDoorState());
-        level.fire(GameEvent.EXIT_OPENED);
+        level.notifyObservers(GameEvent.EXIT_OPENED);
     }
 
     @Override

@@ -18,12 +18,12 @@ public class MoveCommand implements Command {
         Position from = level.getPlayer();
         Position to = from.plus(direction);
         if (!level.contains(to) || !level.tileAt(to).canEnter()) {
-            level.fire(GameEvent.PLAYER_BLOCKED);
+            level.notifyObservers(GameEvent.PLAYER_BLOCKED);
             return;
         }
         level.tileAt(from).onLeave(level);
         level.setPlayer(to);
-        level.fire(GameEvent.PLAYER_MOVED);
+        level.notifyObservers(GameEvent.PLAYER_MOVED);
         level.tileAt(to).onEnter(level);
     }
 }

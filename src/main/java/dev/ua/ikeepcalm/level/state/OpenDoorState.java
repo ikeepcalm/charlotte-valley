@@ -17,7 +17,7 @@ public class OpenDoorState implements DoorState {
 
     @Override
     public void onEnter(Level level) {
-        level.fire(GameEvent.LEVEL_COMPLETED);
+        level.notifyObservers(GameEvent.LEVEL_COMPLETED);
     }
 
     @Override

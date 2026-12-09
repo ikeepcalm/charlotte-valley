@@ -5,10 +5,11 @@ import dev.ua.ikeepcalm.level.LevelManager;
 import dev.ua.ikeepcalm.level.Position;
 import dev.ua.ikeepcalm.level.source.Direction;
 import dev.ua.ikeepcalm.level.source.GameEvent;
-import dev.ua.ikeepcalm.level.type.LevelListener;
+import dev.ua.ikeepcalm.level.type.LevelObserver;
 import dev.ua.ikeepcalm.move.MoveCommand;
 import dev.ua.ikeepcalm.render.Palette;
 import dev.ua.ikeepcalm.render.Sprites;
+import dev.ua.ikeepcalm.sound.type.SoundPlayer;
 import dev.ua.ikeepcalm.ui.source.ParticleShape;
 
 import javax.swing.*;
@@ -21,7 +22,7 @@ import java.util.concurrent.ThreadLocalRandom;
 
 import static dev.ua.ikeepcalm.render.Sprites.TILE;
 
-public class GamePanel extends JPanel implements LevelListener {
+public class GamePanel extends JPanel implements LevelObserver {
 
     private static final int TOP = 88;
     private static final int MARGIN = 80;
@@ -38,6 +39,7 @@ public class GamePanel extends JPanel implements LevelListener {
     );
 
     private final LevelManager manager;
+    private final SoundPlayer sound;
     private final Hud hud = new Hud();
     private final PlayerSprite player = new PlayerSprite();
     private final Map<GameEvent, Double> since = new EnumMap<>(GameEvent.class);
@@ -48,8 +50,9 @@ public class GamePanel extends JPanel implements LevelListener {
     private long lastTick = System.nanoTime();
     private double time;
 
-    public GamePanel(LevelManager manager) {
+    public GamePanel(LevelManager manager, SoundPlayer sound) {
         this.manager = manager;
+        this.sound = sound;
         size = new Dimension(manager.maxCols() * TILE + MARGIN * 2, TOP + manager.maxRows() * TILE + TILE / 2 + FOOTER);
         particles = new ParticleField(size.width, size.height);
         backdrop = new Backdrop(size.width, size.height);
@@ -112,7 +115,8 @@ public class GamePanel extends JPanel implements LevelListener {
     }
 
     @Override
-    public void onEvent(GameEvent event, Level level) {
+    public void update(GameEvent event, Level level) {
+        sound.play(event);
         since.put(event, 0.0);
         switch (event) {
             case LEVEL_STARTED -> player.snap(level.getPlayer());
